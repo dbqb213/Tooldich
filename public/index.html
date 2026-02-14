@@ -1,0 +1,854 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Tool Dịch SRT Pro - Hỗ trợ nhiều API Key</title>
+<style>
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+  background: linear-gradient(145deg, #0f172a 0%, #1e293b 100%);
+  min-height: 100vh;
+  padding: 30px 20px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.container {
+  max-width: 1400px;
+  width: 100%;
+  background: rgba(255, 255, 255, 0.05);
+  backdrop-filter: blur(10px);
+  border-radius: 32px;
+  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+  padding: 30px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+h2 {
+  color: white;
+  font-size: 32px;
+  font-weight: 700;
+  margin-bottom: 8px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  letter-spacing: -0.5px;
+}
+
+h2 span {
+  background: linear-gradient(135deg, #a78bfa, #ec4899);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  font-size: 40px;
+}
+
+.sub-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 30px;
+  flex-wrap: wrap;
+  gap: 15px;
+}
+
+.sub-header p {
+  color: #94a3b8;
+  font-size: 16px;
+  background: rgba(255, 255, 255, 0.03);
+  padding: 8px 16px;
+  border-radius: 100px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.badge {
+  background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+  color: white;
+  padding: 6px 14px;
+  border-radius: 100px;
+  font-size: 14px;
+  font-weight: 500;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* Settings Panel */
+.settings-panel {
+  background: rgba(0, 0, 0, 0.3);
+  border-radius: 24px;
+  padding: 20px;
+  margin-bottom: 25px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.settings-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: white;
+  font-weight: 600;
+  font-size: 18px;
+  margin-bottom: 20px;
+  cursor: pointer;
+}
+
+.settings-header i {
+  font-size: 24px;
+  background: rgba(255, 255, 255, 0.1);
+  padding: 8px;
+  border-radius: 12px;
+  transition: transform 0.3s;
+}
+
+.settings-header.collapsed i {
+  transform: rotate(-90deg);
+}
+
+.settings-content {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+  transition: all 0.3s;
+}
+
+.settings-content.collapsed {
+  display: none;
+}
+
+.settings-group {
+  background: rgba(255, 255, 255, 0.03);
+  border-radius: 16px;
+  padding: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.settings-group h4 {
+  color: #cbd5e1;
+  font-size: 16px;
+  font-weight: 600;
+  margin-bottom: 12px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.settings-group h4 i {
+  color: #a78bfa;
+}
+
+.api-input {
+  width: 100%;
+  padding: 12px;
+  background: rgba(0, 0, 0, 0.3);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 12px;
+  color: white;
+  font-size: 14px;
+  font-family: monospace;
+}
+
+.api-input:focus {
+  outline: none;
+  border-color: #a78bfa;
+  box-shadow: 0 0 0 2px rgba(167, 139, 250, 0.2);
+}
+
+.dict-input {
+  width: 100%;
+  min-height: 120px;
+  padding: 12px;
+  background: rgba(0, 0, 0, 0.3);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 12px;
+  color: white;
+  font-size: 14px;
+  font-family: monospace;
+  resize: vertical;
+}
+
+.dict-input:focus {
+  outline: none;
+  border-color: #a78bfa;
+  box-shadow: 0 0 0 2px rgba(167, 139, 250, 0.2);
+}
+
+.dict-example {
+  color: #64748b;
+  font-size: 12px;
+  margin-top: 8px;
+  padding: 8px;
+  background: rgba(255, 255, 255, 0.02);
+  border-radius: 8px;
+  border-left: 2px solid #a78bfa;
+}
+
+.prompt-input {
+  width: 100%;
+  min-height: 100px;
+  padding: 12px;
+  background: rgba(0, 0, 0, 0.3);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 12px;
+  color: white;
+  font-size: 14px;
+  font-family: monospace;
+  resize: vertical;
+}
+
+.key-status {
+  margin-top: 10px;
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  color: #a78bfa;
+  font-size: 13px;
+  padding: 8px;
+  background: rgba(167, 139, 250, 0.1);
+  border-radius: 8px;
+}
+
+/* Main content */
+.input-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 25px;
+  margin-bottom: 25px;
+}
+
+.card {
+  background: rgba(255, 255, 255, 0.03);
+  border-radius: 24px;
+  padding: 20px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  transition: transform 0.2s, border-color 0.2s;
+}
+
+.card:hover {
+  border-color: rgba(255, 255, 255, 0.2);
+  transform: translateY(-2px);
+}
+
+.card-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 16px;
+  color: white;
+  font-weight: 600;
+  font-size: 18px;
+}
+
+.card-header i {
+  font-size: 24px;
+  background: rgba(255, 255, 255, 0.1);
+  padding: 8px;
+  border-radius: 12px;
+}
+
+.file-zone {
+  background: rgba(255, 255, 255, 0.02);
+  border: 2px dashed rgba(255, 255, 255, 0.2);
+  border-radius: 20px;
+  padding: 25px;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.3s;
+  position: relative;
+}
+
+.file-zone:hover {
+  border-color: #a78bfa;
+  background: rgba(167, 139, 250, 0.1);
+}
+
+.file-zone input {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  top: 0;
+  left: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.file-zone .upload-icon {
+  font-size: 40px;
+  margin-bottom: 10px;
+  display: block;
+}
+
+.file-zone .upload-text {
+  color: white;
+  font-weight: 500;
+  margin-bottom: 5px;
+}
+
+.file-zone .upload-hint {
+  color: #94a3b8;
+  font-size: 13px;
+}
+
+.file-info {
+  margin-top: 15px;
+  padding: 12px;
+  background: rgba(72, 187, 120, 0.1);
+  border: 1px solid rgba(72, 187, 120, 0.3);
+  border-radius: 12px;
+  color: #4ade80;
+  display: none;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+}
+
+textarea {
+  width: 100%;
+  height: 250px;
+  background: rgba(0, 0, 0, 0.3);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 20px;
+  padding: 18px;
+  color: white;
+  font-size: 14px;
+  line-height: 1.6;
+  font-family: 'SF Mono', 'Monaco', 'Menlo', monospace;
+  resize: vertical;
+  transition: all 0.2s;
+}
+
+textarea:focus {
+  outline: none;
+  border-color: #a78bfa;
+  box-shadow: 0 0 0 3px rgba(167, 139, 250, 0.2);
+}
+
+textarea::placeholder {
+  color: #64748b;
+}
+
+textarea:read-only {
+  background: rgba(0, 0, 0, 0.2);
+  cursor: default;
+}
+
+.action-bar {
+  display: flex;
+  gap: 15px;
+  margin: 25px 0;
+  flex-wrap: wrap;
+}
+
+.btn {
+  padding: 14px 32px;
+  border: none;
+  border-radius: 16px;
+  font-weight: 600;
+  font-size: 16px;
+  cursor: pointer;
+  transition: all 0.2s;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  flex: 1;
+  justify-content: center;
+  letter-spacing: 0.3px;
+}
+
+.btn-primary {
+  background: linear-gradient(135deg, #8b5cf6, #ec4899);
+  color: white;
+  box-shadow: 0 10px 20px -5px rgba(139, 92, 246, 0.4);
+}
+
+.btn-primary:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 15px 30px -5px rgba(139, 92, 246, 0.6);
+}
+
+.btn-success {
+  background: linear-gradient(135deg, #10b981, #059669);
+  color: white;
+  box-shadow: 0 10px 20px -5px rgba(16, 185, 129, 0.4);
+}
+
+.btn-success:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 15px 30px -5px rgba(16, 185, 129, 0.6);
+}
+
+.btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+}
+
+.output-area {
+  margin-top: 25px;
+}
+
+.output-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 15px;
+  color: white;
+}
+
+.output-header h3 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 20px;
+  font-weight: 600;
+}
+
+.stats {
+  background: rgba(255, 255, 255, 0.1);
+  padding: 6px 14px;
+  border-radius: 100px;
+  font-size: 13px;
+  color: #cbd5e1;
+}
+
+.loading-btn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.spinner {
+  width: 18px;
+  height: 18px;
+  border: 2px solid rgba(255,255,255,0.3);
+  border-radius: 50%;
+  border-top-color: white;
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+.notification {
+  position: fixed;
+  bottom: 30px;
+  right: 30px;
+  background: #1e293b;
+  color: white;
+  padding: 16px 24px;
+  border-radius: 16px;
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+  display: none;
+  align-items: center;
+  gap: 12px;
+  border-left: 4px solid #10b981;
+  z-index: 1000;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.notification.show {
+  display: flex;
+  animation: slideIn 0.3s ease;
+}
+
+@keyframes slideIn {
+  from {
+    transform: translateX(100%);
+    opacity: 0;
+  }
+  to {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+
+.progress-bar {
+  width: 100%;
+  height: 4px;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 2px;
+  margin: 10px 0;
+  overflow: hidden;
+  display: none;
+}
+
+.progress-bar.active {
+  display: block;
+}
+
+.progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #8b5cf6, #ec4899);
+  width: 0%;
+  transition: width 0.3s ease;
+}
+
+.key-count-badge {
+  background: rgba(167, 139, 250, 0.2);
+  padding: 4px 8px;
+  border-radius: 20px;
+  font-size: 12px;
+  color: #a78bfa;
+  margin-left: 8px;
+}
+
+@media (max-width: 768px) {
+  .input-row {
+    grid-template-columns: 1fr;
+  }
+  
+  .settings-content {
+    grid-template-columns: 1fr;
+  }
+  
+  .container {
+    padding: 20px;
+  }
+  
+  h2 {
+    font-size: 24px;
+  }
+  
+  .action-bar {
+    flex-direction: column;
+  }
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+  <h2>
+    <span>🔥</span>
+    Tool Dịch SRT Pro
+  </h2>
+  
+  <div class="sub-header">
+    <p>📝 Dịch phụ đề - Custom Dictionary - Hỗ trợ nhiều API Key</p>
+    <div class="badge">
+      <span>✨</span>
+      <span>Gemini 1.5 Flash</span>
+    </div>
+  </div>
+
+  <!-- Settings Panel -->
+  <div class="settings-panel">
+    <div class="settings-header" onclick="toggleSettings()" id="settingsHeader">
+      <i>⚙️</i>
+      <span>Cấu hình nâng cao</span>
+    </div>
+    
+    <div class="settings-content" id="settingsContent">
+      <!-- API Keys -->
+      <div class="settings-group">
+        <h4><i>🔑</i> API Keys Gemini <span class="key-count-badge" id="keyCount">0 key</span></h4>
+        <textarea class="dict-input" id="apiKeys" rows="4" placeholder="Nhập API Keys, mỗi key một dòng&#10;Ví dụ:&#10;AIzaSyA...&#10;AIzaSyB...&#10;AIzaSyC...">AIzaSyA...</textarea>
+        <div class="key-status" id="keyStatus">
+          <span>⏳</span>
+          <span>Chưa có key nào được sử dụng</span>
+        </div>
+        <div style="color: #64748b; font-size: 12px; margin-top: 8px;">
+          ⚠️ Nhập nhiều key để dự phòng, tự động chuyển khi key hết hạn. Key phải bắt đầu bằng "AIza"
+        </div>
+      </div>
+      
+      <!-- Custom Dictionary -->
+      <div class="settings-group">
+        <h4><i>📖</i> Từ điển tùy chỉnh</h4>
+        <textarea class="dict-input" id="dictionary" placeholder="Nhập từ cần custom, mỗi dòng một cặp&#10;Ví dụ:&#10;老六=lão lục&#10;王者=vương giả&#10;吃鸡=ăn gà">老六=lão lục</textarea>
+        <div class="dict-example">
+          <i>📌</i> Định dạng: từ_gốc = từ_dịch (mỗi dòng một cặp)
+        </div>
+      </div>
+      
+      <!-- Custom Prompt -->
+      <div class="settings-group">
+        <h4><i>💬</i> Custom Prompt</h4>
+        <textarea class="prompt-input" id="customPrompt" placeholder="Nhập prompt tùy chỉnh...">Dịch toàn bộ phụ đề dưới đây sang tiếng Việt. GIỮ NGUYÊN số thứ tự và mốc thời gian (định dạng -->), chỉ dịch phần text. Không thêm bất kỳ chú thích hay giải thích nào.
+
+Lưu ý các từ đặc biệt:
+{tu_dien}
+
+Nội dung cần dịch:
+{chunk}</textarea>
+      </div>
+    </div>
+  </div>
+
+  <!-- Progress Bar -->
+  <div class="progress-bar" id="progressBar">
+    <div class="progress-fill" id="progressFill"></div>
+  </div>
+
+  <!-- Main input -->
+  <div class="input-row">
+    <!-- File upload card -->
+    <div class="card">
+      <div class="card-header">
+        <i>📂</i>
+        <span>Chọn file .srt</span>
+      </div>
+      
+      <div class="file-zone" onclick="document.getElementById('file').click()">
+        <input type="file" id="file" accept=".srt" onchange="handleFileSelect(this)">
+        <span class="upload-icon">📄</span>
+        <div class="upload-text">Nhấp để chọn file</div>
+        <div class="upload-hint">Hỗ trợ định dạng .srt</div>
+      </div>
+      
+      <div id="fileInfo" class="file-info">
+        <span>✅</span>
+        <span id="fileName"></span>
+      </div>
+    </div>
+    
+    <!-- Paste SRT card -->
+    <div class="card">
+      <div class="card-header">
+        <i>✍️</i>
+        <span>Hoặc dán SRT</span>
+      </div>
+      <textarea id="input" placeholder="Dán SRT vào đây..."></textarea>
+    </div>
+  </div>
+
+  <!-- Action buttons -->
+  <div class="action-bar">
+    <button class="btn btn-primary" onclick="doTranslate()" id="translateBtn">
+      <span>🧠</span>
+      <span id="btnText">Dịch</span>
+    </button>
+    <button class="btn btn-success" id="downloadBtn" onclick="downloadResult()" disabled>
+      <span>💾</span>
+      <span>Tải file SRT</span>
+    </button>
+  </div>
+
+  <!-- Output area -->
+  <div class="output-area">
+    <div class="output-header">
+      <h3>
+        <span>📊</span>
+        Kết quả đã dịch
+      </h3>
+      <span class="stats" id="stats">0 ký tự</span>
+    </div>
+    <textarea id="output" placeholder="Dịch xong sẽ hiện ở đây..." readonly></textarea>
+  </div>
+</div>
+
+<!-- Notification -->
+<div class="notification" id="notification">
+  <span>✅</span>
+  <span id="notificationMessage">Thành công!</span>
+</div>
+
+<script>
+let lastResult = "";
+let settingsCollapsed = false;
+
+function toggleSettings() {
+  const content = document.getElementById('settingsContent');
+  const header = document.getElementById('settingsHeader');
+  settingsCollapsed = !settingsCollapsed;
+  
+  if (settingsCollapsed) {
+    content.classList.add('collapsed');
+    header.classList.add('collapsed');
+  } else {
+    content.classList.remove('collapsed');
+    header.classList.remove('collapsed');
+  }
+}
+
+// Xử lý chọn file
+function handleFileSelect(input) {
+  const file = input.files[0];
+  if (file) {
+    document.getElementById('fileInfo').style.display = 'flex';
+    document.getElementById('fileName').textContent = file.name;
+    
+    const reader = new FileReader();
+    reader.onload = function(e) {
+      document.getElementById('input').value = e.target.result;
+      updateStats(e.target.result);
+    };
+    reader.readAsText(file);
+  }
+}
+
+// Cập nhật thống kê
+function updateStats(text) {
+  const stats = document.getElementById('stats');
+  if (text) {
+    const lines = text.split('\n').length;
+    const chars = text.length;
+    stats.textContent = `${chars} ký tự • ${lines} dòng`;
+  } else {
+    stats.textContent = '0 ký tự';
+  }
+}
+
+// Hiện thông báo
+function showNotification(message, isSuccess = true) {
+  const noti = document.getElementById('notification');
+  const msg = document.getElementById('notificationMessage');
+  msg.textContent = message;
+  noti.style.borderLeftColor = isSuccess ? '#10b981' : '#ef4444';
+  noti.classList.add('show');
+  
+  setTimeout(() => {
+    noti.classList.remove('show');
+  }, 3000);
+}
+
+// Cập nhật stats khi gõ
+document.getElementById('input').addEventListener('input', function(e) {
+  updateStats(e.target.value);
+});
+
+// Đếm số lượng key hợp lệ
+function countValidKeys(keysText) {
+  if (!keysText) return 0;
+  return keysText.split('\n')
+    .map(line => line.trim())
+    .filter(key => key.startsWith('AIza')).length;
+}
+
+// Cập nhật số lượng key hiển thị
+function updateKeyCount() {
+  const keysText = document.getElementById('apiKeys').value;
+  const count = countValidKeys(keysText);
+  document.getElementById('keyCount').textContent = count + ' key';
+  
+  if (count === 0) {
+    document.getElementById('keyStatus').innerHTML = '<span>⚠️</span><span>Chưa có key hợp lệ (phải bắt đầu bằng AIza)</span>';
+  } else {
+    document.getElementById('keyStatus').innerHTML = `<span>🔑</span><span>Sẵn sàng với ${count} key, sẽ tự động chuyển khi hết hạn</span>`;
+  }
+}
+
+// Theo dõi thay đổi của API keys
+document.getElementById('apiKeys').addEventListener('input', updateKeyCount);
+
+// Cập nhật progress bar
+function updateProgress(current, total) {
+  const progressBar = document.getElementById('progressBar');
+  const progressFill = document.getElementById('progressFill');
+  const percent = (current / total) * 100;
+  
+  progressBar.classList.add('active');
+  progressFill.style.width = percent + '%';
+  
+  if (current === total) {
+    setTimeout(() => {
+      progressBar.classList.remove('active');
+      progressFill.style.width = '0%';
+    }, 1000);
+  }
+}
+
+// Hàm dịch với custom settings
+async function doTranslate() {
+  const file = document.getElementById("file").files[0];
+  const text = document.getElementById("input").value;
+  const apiKeys = document.getElementById("apiKeys").value.trim();
+  const dictionary = document.getElementById("dictionary").value;
+  const customPrompt = document.getElementById("customPrompt").value;
+
+  if (!file && !text) {
+    showNotification('Vui lòng chọn file hoặc dán nội dung!', false);
+    return;
+  }
+
+  const keyCount = countValidKeys(apiKeys);
+  if (keyCount === 0) {
+    showNotification('Vui lòng nhập ít nhất một API Key hợp lệ (bắt đầu bằng AIza)!', false);
+    return;
+  }
+
+  const form = new FormData();
+  if (file) form.append("file", file);
+  else form.append("srt", text);
+  
+  // Thêm custom settings vào form
+  form.append("apiKeys", apiKeys);
+  form.append("dictionary", dictionary);
+  form.append("customPrompt", customPrompt);
+
+  document.getElementById("output").value = `Đang dịch với ${keyCount} API key...\nHệ thống sẽ tự động chuyển key nếu key hiện tại hết hạn.`;
+  document.getElementById("downloadBtn").disabled = true;
+  
+  const translateBtn = document.getElementById("translateBtn");
+  const btnText = document.getElementById("btnText");
+  translateBtn.disabled = true;
+  btnText.innerHTML = '<span class="spinner"></span> Đang dịch...';
+
+  // Cập nhật key status
+  document.getElementById('keyStatus').innerHTML = `<span>⚡</span><span>Đang dịch với ${keyCount} key...</span>`;
+
+  try {
+    const res = await fetch("/translate", {
+      method: "POST",
+      body: form
+    });
+
+    const data = await res.json();
+
+    if (data.success) {
+      lastResult = data.data;
+      document.getElementById("output").value = lastResult;
+      document.getElementById("downloadBtn").disabled = false;
+      updateStats(lastResult);
+      showNotification(`Dịch thành công với ${keyCount} key dự phòng!`);
+      
+      // Cập nhật key status
+      document.getElementById('keyStatus').innerHTML = `<span>✅</span><span>Hoàn thành! Đã sử dụng ${keyCount} key dự phòng</span>`;
+    } else {
+      document.getElementById("output").value = "Lỗi: " + data.error;
+      showNotification('Dịch thất bại!', false);
+      
+      // Cập nhật key status khi lỗi
+      document.getElementById('keyStatus').innerHTML = `<span>❌</span><span>Lỗi: ${data.error}</span>`;
+    }
+  } catch (error) {
+    document.getElementById("output").value = "Lỗi kết nối đến server!";
+    showNotification('Lỗi kết nối!', false);
+  } finally {
+    translateBtn.disabled = false;
+    btnText.innerHTML = '🧠 Dịch';
+  }
+}
+
+function downloadResult() {
+  if (!lastResult) return;
+
+  const blob = new Blob([lastResult], { type: "text/plain;charset=utf-8" });
+  const url = window.URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = "translated.srt";
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  window.URL.revokeObjectURL(url);
+  
+  showNotification('Tải file thành công!');
+}
+
+// Khởi tạo
+updateStats('');
+updateKeyCount();
+</script>
+
+</body>
+</html>
